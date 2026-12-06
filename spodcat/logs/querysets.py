@@ -12,7 +12,7 @@ from django.db.models.fields import CharField, FloatField
 from django.db.models.functions import Cast, Coalesce, LPad, Round
 
 from spodcat.logs.graph_data import PeriodicalGraphData
-from spodcat.time_period import Month, TimePeriod, Week, Year
+from spodcat.time_period import Month, Week, Year
 
 
 if TYPE_CHECKING:
@@ -25,6 +25,7 @@ if TYPE_CHECKING:
         PodcastRequestLog,
         PodcastRssRequestLog,
     )
+    from spodcat.time_period import TimePeriod
 
     _Row_co = TypeVar("_Row_co", covariant=True)  # ONLY use together with _Model
     _Model_co = TypeVar("_Model_co", bound=Model, covariant=True)

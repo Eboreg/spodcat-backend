@@ -65,7 +65,7 @@ Here are the available values for `SettingsFileFieldKey` and the model types and
   * Model: `PodcastLink`
   * `UPLOAD_TO` default: `f"{instance.podcast.slug}/images/links/{filename}"`
 * `RSS_XML`
-  * Not connected to a model. This determines the storage engine that will deal with static RSS XML (if `CACHE_RSS_XML` contains `"file"`).
+  * Not connected to a model. This determines the storage engine that will deal with static RSS XML (if `PodcastRssFileCache` is used; see below).
   * `UPLOAD_TO`: not used
 * `SEASON_IMAGE`
   * Model: `Season`
@@ -97,9 +97,25 @@ SPODCAT = {
 
 Mainly used for RSS feed generation and some places in the admin. Default: `http://localhost:4200/`.
 
-### `CACHE_RSS_XML`
+### `RSS_CACHE`
 
-Sequence of methods with which to cache podcast RSS feeds. Possible values: `"memory"`, `"file"`. If empty, RSS feeds will be generated on the fly for every request. Otherwise, they will be fetched from the first available cache (i.e. the order of the sequence matters), and the caches will be renewed every time a relevant object is created/modified/deleted in the admin. Default: `("memory",)`
+Dict that determines if and how RSS feeds are cached.
+
+#### `BACKENDS`
+
+Sequence of paths to classes inheriting `spodcat.rss.cache.AbstractPodcastRssCache`. Default: `["spodcat.rss.cache.PodcastRssDjangoCache"]`.
+
+#### `ENABLED`
+
+You must set this to `False` in order to not cache RSS feeds.
+
+#### `DJANGO_CACHE_KEY`
+
+Key of the Django cache backend used by `PodcastRssDjangoCache`. Default: `"default"`.
+
+#### `DJANGO_CACHE_TIMEOUT`
+
+Timeout in seconds, used by `PodcastRssDjangoCache`. Set to `None` to keep forever. Defaults to the `TIMEOUT` option in the chosen Django cache backend setting (which defaults to 300).
 
 ### `USE_INTERNAL_AUDIO_PROXY`
 

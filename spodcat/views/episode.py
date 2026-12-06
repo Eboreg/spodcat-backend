@@ -1,9 +1,11 @@
+from __future__ import annotations
+
 import re
 from io import BytesIO
 from time import time
+from typing import TYPE_CHECKING
 
-from django.apps import apps
-from django.db.models import Q, QuerySet
+from django.db.models import Q
 from django.http import FileResponse, HttpResponseNotFound, HttpResponseRedirect
 from django.http.response import JsonResponse
 from django_filters import rest_framework as filters
@@ -11,7 +13,6 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework.decorators import action
 from rest_framework.generics import get_object_or_404
-from rest_framework.request import Request
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from spodcat import serializers
@@ -19,6 +20,11 @@ from spodcat.models import Episode
 from spodcat.settings import spodcat_settings
 from spodcat.utils import extract_range_request_header, set_range_response_headers
 from spodcat.views.podcast_content import AbstractPodcastContentViewSet
+
+
+if TYPE_CHECKING:
+    from django.db.models import QuerySet
+    from rest_framework.request import Request
 
 
 class EpisodeFilter(filters.FilterSet):
@@ -101,17 +107,14 @@ class EpisodeViewSet(ReadOnlyModelViewSet, AbstractPodcastContentViewSet[Episode
             response["Accept-Ranges"] = "bytes"
             duration_ms = int(time() * 1000) - start_time
 
-        if apps.is_installed("spodcat.logs"):
-            from spodcat.logs.models import PodcastEpisodeAudioRequestLog
-
-            self.log_request(
-                request,
-                PodcastEpisodeAudioRequestLog,
-                episode=episode,
-                response_body_size=range_end - range_start,
-                status_code=status_code,
-                duration_ms=duration_ms,
-            )
+        self.log_request(
+            request,
+            "PodcastEpisodeAudioRequestLog",
+            episode_id=str(episode.id),
+            response_body_size=range_end - range_start,
+            status_code=status_code,
+            duration_ms=duration_ms,
+        )
 
         return response
 

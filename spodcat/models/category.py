@@ -1,11 +1,17 @@
+from __future__ import annotations
+
 from html import escape
+from typing import TYPE_CHECKING
 
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from spodcat.data import CATEGORIES
 from spodcat.model_mixin import ModelMixin
-from spodcat.types import CategoryDict
+
+
+if TYPE_CHECKING:
+    from spodcat.types import CategoryDict
 
 
 class Category(ModelMixin, models.Model):

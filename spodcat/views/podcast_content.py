@@ -1,7 +1,6 @@
 import re
 from typing import TypeVar, cast
 
-from django.apps import apps
 from django.db.models import Q, QuerySet
 from django_filters import rest_framework as filters
 from drf_spectacular.types import OpenApiTypes
@@ -73,11 +72,7 @@ class AbstractPodcastContentViewSet(LogRequestMixin, GenericViewSet[_MT]):
     @extend_schema(responses={(200, "text/plain"): OpenApiTypes.NONE})
     @action(methods=["post"], detail=True)
     def pling(self, request: Request, pk: str):
-        if apps.is_installed("spodcat.logs"):
-            from spodcat.logs.models import PodcastContentRequestLog
-
-            self.log_request(request, PodcastContentRequestLog, content_id=pk)
-
+        self.log_request(request, "PodcastContentRequestLog", content_id=pk)
         return Response()
 
 

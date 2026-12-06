@@ -1,4 +1,3 @@
-from django.apps import apps
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import QuerySet
 from django.http import Http404, HttpResponse
@@ -33,11 +32,7 @@ class PodcastViewSet(LogRequestMixin, ReadOnlyModelViewSet[Podcast]):
     @extend_schema(responses={(200, "text/plain"): OpenApiTypes.NONE})
     @action(methods=["post"], detail=True)
     def pling(self, request: Request, slug: str):
-        if apps.is_installed("spodcat.logs"):
-            from spodcat.logs.models import PodcastRequestLog
-
-            self.log_request(request, PodcastRequestLog, podcast_id=slug)
-
+        self.log_request(request, "PodcastRequestLog", podcast_id=slug)
         return Response()
 
     @extend_schema(responses={(200, "application/rss+xml"): OpenApiTypes.STR})
@@ -48,10 +43,7 @@ class PodcastViewSet(LogRequestMixin, ReadOnlyModelViewSet[Podcast]):
         except ObjectDoesNotExist as e:
             raise Http404 from e
 
-        if apps.is_installed("spodcat.logs"):
-            from spodcat.logs.models import PodcastRssRequestLog
-
-            self.log_request(request, PodcastRssRequestLog, podcast_id=slug)
+        self.log_request(request, "PodcastRssRequestLog", podcast_id=slug)
 
         return self.__rss_feedgen(request=request, data=data)
 

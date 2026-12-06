@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 import itertools
-from collections.abc import Iterable
 from datetime import date
-from typing import Any, TypedDict
+from typing import TYPE_CHECKING, Any, TypedDict
 
-from spodcat.time_period import TimePeriod
 from spodcat.utils import date_to_timestamp_ms
+
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+    from spodcat.time_period import TimePeriod
 
 
 class AbstractGraphData:

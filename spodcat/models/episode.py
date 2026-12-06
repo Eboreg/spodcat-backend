@@ -25,7 +25,6 @@ from spodcat.images import ImageData, generate_thumbnail
 from spodcat.mediainfo import mediainfo
 from spodcat.model_fields import MultipleChoiceField
 from spodcat.settings import spodcat_settings
-from spodcat.types import RssEntry
 from spodcat.utils import delete_storage_file
 
 from .functions import (
@@ -41,6 +40,8 @@ from .podcast_content import PodcastContent
 
 if TYPE_CHECKING:
     from django.db.models.fields.related_descriptors import RelatedManager
+
+    from spodcat.types import RssEntry
 
     from .episode_chapter import EpisodeChapter
     from .episode_song import EpisodeSong

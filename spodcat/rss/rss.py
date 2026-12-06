@@ -1,17 +1,16 @@
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
-from io import StringIO
 from typing import TYPE_CHECKING, TypedDict, cast
 
 from django.db.models import Max
+from django.utils.module_loading import import_string
 from feedgen.entry import FeedEntry
 from feedgen.feed import FeedGenerator
 
 from spodcat.images import strip_markdown_images
 from spodcat.models import Episode, Podcast
-from spodcat.models.functions import rss_xml_storage
-from spodcat.podcasting2 import Podcast2EntryExtension, Podcast2Extension
+from spodcat.rss.podcast import PodcastEntryExtension, PodcastExtension
+from spodcat.rss.podcast2 import Podcast2EntryExtension, Podcast2Extension
 from spodcat.settings import spodcat_settings
 from spodcat.utils import markdown_to_html
 
@@ -19,11 +18,7 @@ from spodcat.utils import markdown_to_html
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from feedgen.ext.podcast import PodcastExtension
-    from feedgen.ext.podcast_entry import PodcastEntryExtension
-
-
-RSS_MEMORY_CACHE: dict[str, str | bytes] = {}
+    from spodcat.rss.cache import AbstractPodcastRssCache
 
 
 class AuthorsDict(TypedDict):
@@ -39,48 +34,6 @@ class PodcastFeedGenerator(FeedGenerator):
 class PodcastFeedEntry(FeedEntry):
     podcast: PodcastEntryExtension
     podcast2: Podcast2EntryExtension
-
-
-class AbstractPodcastRssCache(ABC):
-    def __init__(self, podcast_slug: str):
-        self.podcast_slug = podcast_slug
-
-    @abstractmethod
-    def fetch(self) -> str | bytes | None: ...
-
-    @abstractmethod
-    def save(self, rss: str | bytes): ...
-
-
-class PodcastRssFileCache(AbstractPodcastRssCache):
-    def __init__(self, podcast_slug: str):
-        super().__init__(podcast_slug)
-        self.storage = rss_xml_storage()
-        self.path = f"rss/{self.podcast_slug}.rss.xml"
-
-    def fetch(self) -> str | bytes | None:
-        if self.storage.exists(self.path):
-            with self.storage.open(self.path, "rt") as f:
-                return f.read()
-
-        return None
-
-    def save(self, rss: str | bytes):
-        rss = rss.decode() if isinstance(rss, bytes) else rss
-        if self.storage.exists(self.path):
-            self.storage.delete(self.path)
-        rss_buffer = StringIO(rss)
-        self.storage.save(self.path, rss_buffer)
-
-
-class PodcastRssMemoryCache(AbstractPodcastRssCache):
-    def fetch(self) -> str | bytes | None:
-        if self.podcast_slug in RSS_MEMORY_CACHE:
-            return RSS_MEMORY_CACHE[self.podcast_slug]
-        return None
-
-    def save(self, rss: str | bytes):
-        RSS_MEMORY_CACHE[self.podcast_slug] = rss
 
 
 class PodcastRssData:
@@ -138,7 +91,8 @@ class PodcastRssData:
         last_published = episodes.aggregate(last_published=Max("published"))["last_published"]
 
         fg = FeedGenerator()
-        fg.load_extension("podcast")
+        # fg.load_extension("podcast")
+        fg.register_extension("podcast", PodcastExtension, PodcastEntryExtension)
         fg.register_extension("podcast2", Podcast2Extension, Podcast2EntryExtension)
         fg = cast(PodcastFeedGenerator, fg)
         fg.title(podcast.name)
@@ -180,6 +134,9 @@ class PodcastRssData:
 
         if categories:
             fg.podcast.itunes_category(categories)
+
+        if podcast.apple_verification_token:
+            fg.podcast.itunes_applepodcastsverify(podcast.apple_verification_token)
 
         fg.podcast2.podcast_guid(str(podcast.guid))
         fg.podcast2.podcast_block(*podcast.blocked_platforms)
@@ -248,11 +205,10 @@ class PodcastRssData:
         return fg.rss_str(pretty=True)
 
     def __get_caches(self) -> Iterator[AbstractPodcastRssCache]:
-        for method in spodcat_settings.CACHE_RSS_XML:
-            if method == "memory":
-                yield PodcastRssMemoryCache(self.podcast_slug)
-            elif method == "file":
-                yield PodcastRssFileCache(self.podcast_slug)
+        if spodcat_settings.is_rss_cache_enabled:
+            for backend in spodcat_settings.RSS_CACHE.get("BACKENDS", []):
+                backend_class: type[AbstractPodcastRssCache] = import_string(backend)
+                yield backend_class(self.podcast_slug)
 
     def __save_to_cache(self, rss: str | bytes):
         for cache in self.__get_caches():

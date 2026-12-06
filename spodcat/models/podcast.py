@@ -27,7 +27,6 @@ from spodcat.model_fields import MultipleChoiceField
 from spodcat.model_mixin import ModelMixin
 from spodcat.models.querysets import PodcastQuerySet
 from spodcat.settings import spodcat_settings
-from spodcat.types import RssFeed
 from spodcat.utils import delete_storage_file, markdown_to_html
 
 from .functions import (
@@ -47,6 +46,7 @@ if TYPE_CHECKING:
 
     from spodcat.models import Category, FontFace, PodcastLink
     from spodcat.models.querysets import PodcastContentManager, PodcastManager
+    from spodcat.types import RssFeed
 
 
 logger = logging.getLogger(__name__)
@@ -84,6 +84,7 @@ class Podcast(ModelMixin, models.Model):
 
     FONT_SIZES = ["small", "normal", "large"]
 
+    apple_verification_token = models.CharField(max_length=40, blank=True, default="")
     authors: models.ManyToManyField[AbstractUser, Any] = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         related_name="podcasts",
@@ -102,6 +103,12 @@ class Podcast(ModelMixin, models.Model):
     )
     banner_height = models.PositiveIntegerField(null=True, default=None)
     banner_width = models.PositiveIntegerField(null=True, default=None)
+    blocked_platforms = MultipleChoiceField(
+        choices=get_blocked_platforms_choices(),
+        default=list,
+        blank=True,
+        help_text=_("These platforms are blocked from ingesting this feed."),
+    )
     categories: models.ManyToManyField[Category, Any] = models.ManyToManyField(
         "spodcat.Category",
         blank=True,
@@ -198,12 +205,6 @@ class Podcast(ModelMixin, models.Model):
         verbose_name=_("slug"),
     )
     tagline = models.CharField(max_length=500, null=True, blank=True, default=None, verbose_name=_("tagline"))
-    blocked_platforms = MultipleChoiceField(
-        choices=get_blocked_platforms_choices(),
-        default=list,
-        blank=True,
-        help_text=_("These platforms are blocked from ingesting this feed."),
-    )
 
     contents: PodcastContentManager
     links: RelatedManager[PodcastLink]

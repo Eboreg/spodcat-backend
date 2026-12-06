@@ -11,7 +11,6 @@ from django.db.models import F, Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from klaatu_django.db import TruncatedCharField
-from rest_framework.request import Request
 
 from spodcat.logs.ip_check import (
     IpAddressCategory,
@@ -212,16 +211,6 @@ class RequestLog(ModelMixin, models.Model):
         if save:
             obj.save()
         return obj
-
-    @classmethod
-    def create_from_request(cls, request: Request, **kwargs):
-        return cls.create(
-            user_agent=request.headers.get("User-Agent", ""),
-            remote_addr=request.META.get("REMOTE_ADDR", None),
-            referrer=request.headers.get("Referer", ""),
-            path_info=request.path_info,
-            **kwargs,
-        )
 
     @classmethod
     def fill_geoips(cls):

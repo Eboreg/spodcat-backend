@@ -39,14 +39,14 @@ class SpodcatRSSCacheModelAdmin(SpodcatModelAdmin, Generic[_ModelT]):
     def delete_model(self, request, obj: _ModelT):
         super().delete_model(request, obj)
 
-        if spodcat_settings.CACHE_RSS_XML:
+        if spodcat_settings.is_rss_cache_enabled:
             if slugs := self.get_podcast_slugs_from_instance(obj):
                 self.renew_rss_cache(slugs)
 
     def delete_queryset(self, request, queryset: QuerySet[_ModelT]):
         super().delete_queryset(request, queryset)
 
-        if spodcat_settings.CACHE_RSS_XML:
+        if spodcat_settings.is_rss_cache_enabled:
             if slugs := self.get_podcast_slugs_from_queryset(queryset):
                 self.renew_rss_cache(slugs)
 
@@ -66,6 +66,6 @@ class SpodcatRSSCacheModelAdmin(SpodcatModelAdmin, Generic[_ModelT]):
     def save_model(self, request, obj: _ModelT, form, change):
         super().save_model(request, obj, form, change)
 
-        if spodcat_settings.CACHE_RSS_XML:
+        if spodcat_settings.is_rss_cache_enabled:
             if slugs := self.get_podcast_slugs_from_instance(obj):
                 self.renew_rss_cache(slugs)

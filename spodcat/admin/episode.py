@@ -1,10 +1,7 @@
 from __future__ import annotations
 
 import logging
-import os
-import tempfile
 from datetime import date, timedelta
-from threading import Thread
 from typing import TYPE_CHECKING, Any
 
 from dateutil.relativedelta import relativedelta
@@ -23,6 +20,7 @@ from spodcat.contrib.admin.widgets import ArtistAutocompleteWidget
 from spodcat.form_fields import ArtistMultipleChoiceField
 from spodcat.forms import EpisodeAdminForm
 from spodcat.models import Artist, Episode, EpisodeChapter, EpisodeSong
+from spodcat.tasks import handle_episode_audio
 from spodcat.utils import delete_storage_file
 
 
@@ -157,15 +155,6 @@ class EpisodeAdmin(BasePodcastContentAdmin[Episode]):
 
         return urls + super().get_urls()
 
-    def handle_audio_file_async(self, instance: Episode, filename: str):
-        logger.info("handle_audio_file_async starting for %s, filename=%s", instance, filename)
-
-        try:
-            instance.get_dbfs_and_duration(filename=filename, delete_file=True)
-            logger.info("handle_audio_file_async finished for %s", instance)
-        except Exception as e:
-            logger.error("handle_audio_file_async error", exc_info=e)
-
     @admin.display(description=_("number"), ordering="number")
     def number_string(self, obj: Episode):
         return obj.number_string
@@ -218,27 +207,7 @@ class EpisodeAdmin(BasePodcastContentAdmin[Episode]):
         super().save_model(request, obj, form, change)
 
         if "audio_file" in form.changed_data and form.cleaned_data["audio_file"]:
-            audio_file: UploadedFile = form.cleaned_data["audio_file"]
-            assert audio_file.name
-            _, extension = os.path.splitext(os.path.basename(audio_file.name))
-            audio_file.seek(0)
-
-            # Cannot send the UploadedFile itself, because it may be closed
-            # once the thread runs.
-            with tempfile.NamedTemporaryFile(suffix=extension, delete=False) as temp_file:
-                temp_file.write(audio_file.read())
-
-            logger.info(
-                "save_model start thread for %s with audio_file=%s, filename=%s",
-                obj,
-                audio_file,
-                temp_file.name,
-            )
-
-            Thread(
-                target=self.handle_audio_file_async,
-                kwargs={"instance": obj, "filename": temp_file.name},
-            ).start()
+            handle_episode_audio.enqueue(str(obj.id))
 
     @admin.display(description="")
     def stats_link(self, obj: Episode):

@@ -11,15 +11,26 @@ if TYPE_CHECKING:
     from django.db.models import Model
 
 
+SettingsFileFieldKey = Literal[
+    "EPISODE_AUDIO_FILE",
+    "EPISODE_CHAPTER_IMAGE",
+    "EPISODE_IMAGE_THUMBNAIL",
+    "EPISODE_IMAGE",
+    "FONTFACE_FILE",
+    "PODCAST_BANNER",
+    "PODCAST_COVER_THUMBNAIL",
+    "PODCAST_COVER",
+    "PODCAST_FAVICON",
+    "PODCAST_LINK_ICON",
+    "RSS_XML",
+    "SEASON_IMAGE_THUMBNAIL",
+    "SEASON_IMAGE",
+]
+
+
 class CategoryDict(TypedDict):
     cat: str
     sub: NotRequired[str]
-
-
-class ChapterLocationDict(TypedDict):
-    geo: str
-    name: str
-    osm: NotRequired[str]
 
 
 class ChapterDict(TypedDict):
@@ -32,7 +43,45 @@ class ChapterDict(TypedDict):
     url: NotRequired[str]
 
 
-RssCacheMethod = Literal["memory", "file"]
+class ChapterLocationDict(TypedDict):
+    geo: str
+    name: str
+    osm: NotRequired[str]
+
+
+class Rss(TypedDict):
+    entries: list[RssEntry]
+    feed: RssFeed
+
+
+class RssAuthor(TypedDict):
+    email: NotRequired[str]
+    name: str
+
+
+class RssEntry(TypedDict):
+    description: NotRequired[str]
+    image: NotRequired[RssImage]
+    itunes_duration: NotRequired[str | int | float]
+    itunes_episode: NotRequired[str]
+    itunes_season: NotRequired[str]
+    links: NotRequired[list[RssLink]]
+    published_parsed: NotRequired[struct_time]
+    title: str
+
+
+class RssFeed(TypedDict):
+    author: NotRequired[str]
+    authors: NotRequired[list[RssAuthor]]
+    category: str
+    description: str
+    image: RssImage
+    language: str
+    link: str
+    links: list[RssLink]
+    podcast_guid: NotRequired[str]
+    tags: NotRequired[list[RssTag]]
+    title: str
 
 
 class RssImage(TypedDict):
@@ -52,39 +101,11 @@ class RssTag(TypedDict):
     term: str
 
 
-class RssAuthor(TypedDict):
-    email: NotRequired[str]
-    name: str
-
-
-class RssFeed(TypedDict):
-    author: NotRequired[str]
-    authors: NotRequired[list[RssAuthor]]
-    category: str
-    description: str
-    image: RssImage
-    language: str
-    link: str
-    links: list[RssLink]
-    podcast_guid: NotRequired[str]
-    tags: NotRequired[list[RssTag]]
-    title: str
-
-
-class RssEntry(TypedDict):
-    description: NotRequired[str]
-    image: NotRequired[RssImage]
-    itunes_duration: NotRequired[str | int | float]
-    itunes_episode: NotRequired[str]
-    itunes_season: NotRequired[str]
-    links: NotRequired[list[RssLink]]
-    published_parsed: NotRequired[struct_time]
-    title: str
-
-
-class Rss(TypedDict):
-    entries: list[RssEntry]
-    feed: RssFeed
+class SettingsRssCacheDict(TypedDict, total=False):
+    BACKENDS: Sequence[str]
+    ENABLED: bool
+    DJANGO_CACHE_KEY: str
+    DJANGO_CACHE_TIMEOUT: float | None
 
 
 class SettingsFileFieldDict(TypedDict, total=False):
@@ -92,28 +113,11 @@ class SettingsFileFieldDict(TypedDict, total=False):
     UPLOAD_TO: Callable[[Model, str], str] | str
 
 
-SettingsFileFieldKey = Literal[
-    "EPISODE_AUDIO_FILE",
-    "EPISODE_CHAPTER_IMAGE",
-    "EPISODE_IMAGE_THUMBNAIL",
-    "EPISODE_IMAGE",
-    "FONTFACE_FILE",
-    "PODCAST_BANNER",
-    "PODCAST_COVER_THUMBNAIL",
-    "PODCAST_COVER",
-    "PODCAST_FAVICON",
-    "PODCAST_LINK_ICON",
-    "RSS_XML",
-    "SEASON_IMAGE_THUMBNAIL",
-    "SEASON_IMAGE",
-]
-
-
 class SpodcatSettingsDict(TypedDict, total=False):
     BACKEND_HOST: str | None
     BACKEND_ROOT: str | None
-    CACHE_RSS_XML: Sequence[RssCacheMethod]
     FILEFIELDS: dict[SettingsFileFieldKey, SettingsFileFieldDict]
     FRONTEND_ROOT_URL: str | None
+    RSS_CACHE: SettingsRssCacheDict
     USE_INTERNAL_AUDIO_PROXY: bool
     USE_INTERNAL_AUDIO_REDIRECT: bool

@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "spodcat.contrib.admin",
     "test_env",
     "drf_spectacular",
+    "django_ox",
 ]
 
 MIDDLEWARE = [
@@ -146,17 +147,37 @@ STORAGES = {
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
+# Cache
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.memcached.PyMemcacheCache",
+        "LOCATION": "127.0.0.1:11211",
+    },
+}
+
+
+# Task management
+TASKS = {
+    "default": {
+        "BACKEND": "django_ox.backend.OxBackend",
+    }
+}
+
+
 MARTOR_ENABLE_LABEL = True
 AUTH_USER_MODEL = "test_env.User"
 
 
 SPODCAT: SpodcatSettingsDict = {
     "BACKEND_HOST": os.environ.get("BACKEND_HOST"),
-    "CACHE_RSS_XML": ("memory", "file"),
     "FILEFIELDS": {
         "FONTFACE_FILE": {"STORAGE": "local"},
         "RSS_XML": {"STORAGE": "local"},
     },
     "FRONTEND_ROOT_URL": os.environ.get("FRONTEND_ROOT_URL"),
+    "RSS_CACHE": {
+        "BACKENDS": ["spodcat.rss.cache.PodcastRssDjangoCache"],
+        "DJANGO_CACHE_TIMEOUT": None,
+    },
     "USE_INTERNAL_AUDIO_REDIRECT": True,
 }

@@ -1,16 +1,24 @@
+from __future__ import annotations
+
 from datetime import date, timedelta
+from typing import TYPE_CHECKING
 
 from drf_spectacular.utils import extend_schema
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from spodcat import serializers
-from spodcat.logs.graph_data import PeriodicalGraphData
-from spodcat.time_period import Day, Month, TimePeriod, Week, Year
+from spodcat.time_period import Day, Month, Week, Year
+
+
+if TYPE_CHECKING:
+    from rest_framework.request import Request
+
+    from spodcat.logs.graph_data import PeriodicalGraphData
+    from spodcat.time_period import TimePeriod
 
 
 class GraphView(APIView):

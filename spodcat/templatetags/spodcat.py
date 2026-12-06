@@ -13,12 +13,12 @@ register = template.Library()
 
 
 @register.filter
-def month(value: dict):
+def month(value: dict) -> str:
     return formats.date_format(datetime.date.fromisoformat(f"{value['year']}-{value['month']}-01"), "M Y")
 
 
 @register.filter
-def timedelta(value):
+def timedelta(value) -> str:
     if isinstance(value, datetime.timedelta) and value.days > 0:
         return _("%(days)d days, %(time)s") % {
             "days": value.days,
@@ -29,7 +29,7 @@ def timedelta(value):
 
 
 @register.filter
-def duration_seconds(value):
+def duration_seconds(value) -> str:
     if isinstance(value, str):
         try:
             value = float(value)
@@ -44,7 +44,7 @@ def duration_seconds(value):
 
 @register.filter
 @stringfilter
-def country_code(value: str):
+def country_code(value: str) -> str:
     value = value.upper()
 
     try:
@@ -59,5 +59,5 @@ def country_code(value: str):
 
 
 @register.simple_tag
-def root_path():
+def root_path() -> str:
     return spodcat_settings.get_backend_root_path()

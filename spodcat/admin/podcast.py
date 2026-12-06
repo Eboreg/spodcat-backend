@@ -102,13 +102,28 @@ class PodcastAdmin(SpodcatRSSCacheModelAdmin[Podcast]):
                 },
             ),
             (_("Comments"), {"fields": [("enable_comments", "require_comment_approval")]}),
-            (_("Graphics"), {"fields": ["cover", "banner", "favicon", "name_font_size", "name_font_face"]}),
+            (_("Graphics"), {"fields": [("cover", "banner"), "favicon", ("name_font_size", "name_font_face")]}),
         ]
 
         if obj:
-            fieldsets.append((None, {"fields": ["categories", "owner", "authors", "custom_guid", "itunes_type"]}))
+            fieldsets.append(
+                (
+                    _("Various"),
+                    {
+                        "fields": [
+                            "categories",
+                            "owner",
+                            "authors",
+                            "custom_guid",
+                            ("itunes_type", "apple_verification_token"),
+                        ]
+                    },
+                )
+            )
         else:
-            fieldsets.append((None, {"fields": ["categories", "custom_guid", "itunes_type"]}))
+            fieldsets.append(
+                (_("Various"), {"fields": ["categories", "custom_guid", ("itunes_type", "apple_verification_token")]})
+            )
 
         return fieldsets
 

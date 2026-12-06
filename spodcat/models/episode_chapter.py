@@ -8,12 +8,13 @@ from klaatu_python.utils.dicts import filter_values_not_null
 
 from spodcat.model_fields import TimestampField
 from spodcat.model_mixin import ModelMixin
-from spodcat.types import ChapterDict
 
 from .functions import episode_chapter_image_storage, episode_chapter_image_upload_to
 
 
 if TYPE_CHECKING:
+    from spodcat.types import ChapterDict
+
     from .episode import Episode
 
 
@@ -45,7 +46,7 @@ class AbstractEpisodeChapter(ModelMixin, models.Model):
     def to_dict(self):
         # https://github.com/Podcastindex-org/podcast-namespace/blob/main/docs/examples/chapters/jsonChapters.md
         return cast(
-            ChapterDict,
+            "ChapterDict",
             filter_values_not_null(
                 {
                     "endTime": self.end_time,

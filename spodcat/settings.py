@@ -7,11 +7,11 @@ from django.conf import settings as django_settings
 from django.core.signals import setting_changed
 from django.urls import reverse
 
+from spodcat.types import SettingsRssCacheDict, SpodcatSettingsDict
+
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
-
-    from spodcat.types import RssCacheMethod, SettingsFileFieldDict, SettingsFileFieldKey, SpodcatSettingsDict
+    from spodcat.types import SettingsFileFieldDict, SettingsFileFieldKey, SpodcatSettingsDict
 
 
 REST_FRAMEWORK_DEFAULTS = {
@@ -37,9 +37,12 @@ SPECTACULAR_DEFAULTS = {
 SPODCAT_DEFAULTS: SpodcatSettingsDict = {
     "BACKEND_HOST": "http://localhost:8000/",
     "BACKEND_ROOT": "",
-    "CACHE_RSS_XML": ("memory",),
     "FILEFIELDS": {},
     "FRONTEND_ROOT_URL": "http://localhost:3000/",
+    "RSS_CACHE": {
+        "BACKENDS": ["spodcat.rss.cache.PodcastRssDjangoCache"],
+        "ENABLED": True,
+    },
     "USE_INTERNAL_AUDIO_PROXY": False,
     "USE_INTERNAL_AUDIO_REDIRECT": False,
 }
@@ -57,9 +60,9 @@ class SpodcatSettings:
     _user_settings: dict | None
     BACKEND_HOST: str | None
     BACKEND_ROOT: str | None
-    CACHE_RSS_XML: Sequence[RssCacheMethod]
     FILEFIELDS: dict[SettingsFileFieldKey, SettingsFileFieldDict]
     FRONTEND_ROOT_URL: str | None
+    RSS_CACHE: SettingsRssCacheDict
     USE_INTERNAL_AUDIO_PROXY: bool
     USE_INTERNAL_AUDIO_REDIRECT: bool
 
@@ -69,7 +72,11 @@ class SpodcatSettings:
         self._cached_attrs = set()
 
     @property
-    def user_settings(self):
+    def is_rss_cache_enabled(self) -> bool:
+        return self.RSS_CACHE.get("ENABLED") != False  # noqa: E712
+
+    @property
+    def user_settings(self) -> SpodcatSettingsDict:
         if self._user_settings is None:
             self._user_settings = getattr(django_settings, "SPODCAT", {})
         return cast("SpodcatSettingsDict", self._user_settings)

@@ -18,7 +18,7 @@ dependencies = [
     "django-filter>=25.2",
     "django-polymorphic",
     "django-rest-polymorphic>=0.1.10",
-    "django",
+    "django>=6",
     "djangorestframework",
     "drf-spectacular",
     "feedgen",
@@ -38,7 +38,7 @@ license-files = ["LICENSE"]
 name = "spodcat-backend"
 readme = "README.md"
 requires-python = ">=3.12"
-version = "2.17.0"
+version = "3.0.0a1"
 
 [project.urls]
 "Live example" = "https://podd.huseli.us"
@@ -50,12 +50,14 @@ Source = "https://github.com/Eboreg/spodcat-backend"
 dev = [
     "django-debug-toolbar",
     "django-extensions",
+    "django-ox>=1.10.0",
     "django-storages[azure]",
     "django-stubs",
     "djangorestframework-stubs",
     "ipdb",
     "ipython",
     "psycopg[binary]",
+    "pymemcache>=4.0.0",
     "python-dotenv",
     "ruff>=0.15.10",
     "ty>=0.0.31",
