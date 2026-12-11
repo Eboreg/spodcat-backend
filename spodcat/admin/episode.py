@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import logging
 from datetime import date, timedelta
 from typing import TYPE_CHECKING, Any
 
@@ -28,9 +27,6 @@ if TYPE_CHECKING:
     from django.core.files.uploadedfile import UploadedFile
     from django.forms import ModelForm
     from django.http import HttpRequest, HttpResponse
-
-
-logger = logging.getLogger(__name__)
 
 
 class EpisodeSongInline(AdminMixin, admin.TabularInline):
@@ -200,7 +196,6 @@ class EpisodeAdmin(BasePodcastContentAdmin[Episode]):
                 instance.audio_file_length = 0
                 instance.dbfs_array = []
 
-        logger.info("save_form finished for %s with audio_file=%s", instance, instance.audio_file)
         return instance
 
     def save_model(self, request, obj: Episode, form: ModelForm, change: bool):

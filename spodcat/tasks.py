@@ -20,7 +20,7 @@ def handle_episode_audio(episode_id: str):
 
     with tempfile.NamedTemporaryFile(suffix=extension) as temp_file:
         logger.info(
-            "get_episode_dbfs_array: task started, episode_id=%s, temp_file=%s",
+            "handle_episode_audio: task started, episode_id=%s, temp_file=%s",
             episode_id,
             temp_file.name,
         )
